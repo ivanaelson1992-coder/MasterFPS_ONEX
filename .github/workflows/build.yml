@@ -25,23 +25,29 @@ jobs:
         run: |
           cp -r /usr/share/archiso/configs/releng /tmp/profile
           
-          # Configurar repositórios CachyOS
+          # Configurar repositórios (Multilib + CachyOS) no build e no profile
+          sed -i '/^#\[multilib\]/,+1 s/^#//' /etc/pacman.conf
           echo -e "\n[cachyos]\nServer = https://mirror.cachyos.org/\$repo/\$arch" >> /etc/pacman.conf
-          pacman-key --recv-keys F37C9AB3E7C9704D
+          
+          # Importar chaves CachyOS para o container de build conseguir baixar os pacotes
+          pacman-key --recv-keys F37C9AB3E7C9704D --keyserver keyserver.ubuntu.com
           pacman-key --lsign-key F37C9AB3E7C9704D
           pacman -Sy --noconfirm
           
-          # Configurar repositório no profile
+          # Replicar configuração para o pacman.conf do ISO final
+          sed -i '/^#\[multilib\]/,+1 s/^#//' /tmp/profile/pacman.conf
           echo -e "\n[cachyos]\nServer = https://mirror.cachyos.org/\$repo/\$arch" >> /tmp/profile/pacman.conf
           
-          # Instalar pacotes
           cat archiso/packages.x86_64 >> /tmp/profile/packages.x86_64
           sort -u /tmp/profile/packages.x86_64 -o /tmp/profile/packages.x86_64
-          
           cp -r archiso/airootfs/* /tmp/profile/airootfs/
+          chmod +x /tmp/profile/airootfs/root/customize_airootfs.sh
           sed -i 's/iso_name="archlinux"/iso_name="MasterFPS"/' /tmp/profile/profiledef.sh
+          sed -i 's/iso_label="ARCH_/iso_label="MASTERFPS_/' /tmp/profile/profiledef.sh
+          
           mkdir -p /tmp/work out
           mkarchiso -v -w /tmp/work -o out /tmp/profile
+          ls -lh out/
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
