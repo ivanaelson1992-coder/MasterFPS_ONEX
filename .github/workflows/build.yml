@@ -23,9 +23,13 @@ jobs:
         run: |
           cp -r /usr/share/archiso/configs/releng /tmp/profile
           
-          # Configurar repo CachyOS com o URL correto (/repo/x86_64) e SigLevel = Never
-          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch" >> /etc/pacman.conf
-          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch" >> /tmp/profile/pacman.conf
+          # Habilitar multilib
+          sed -i '/^#\[multilib\]/,+1 s/^#//' /etc/pacman.conf
+          sed -i '/^#\[multilib\]/,+1 s/^#//' /tmp/profile/pacman.conf
+          
+          # Adicionar repositório CachyOS com a URL e barra final correta (/repo/$arch/)
+          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch/" >> /etc/pacman.conf
+          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch/" >> /tmp/profile/pacman.conf
           
           pacman -Sy --noconfirm
           
