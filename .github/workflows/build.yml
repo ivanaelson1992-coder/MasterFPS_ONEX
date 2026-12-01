@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Instalar ferramentas base
         run: |
-          pacman -Syu --noconfirm archiso git squashfs-tools libisoburn dosfstools mtools edk2-ovmf
+          pacman -Syu --noconfirm archiso git
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,25 +27,18 @@ jobs:
           sed -i '/^#\[multilib\]/,+1 s/^#//' /etc/pacman.conf
           sed -i '/^#\[multilib\]/,+1 s/^#//' /tmp/profile/pacman.conf
           
+          # Sincronizar bases antes de buildar
           pacman -Sy --noconfirm
           
-          # Instalar pacotes da lista
+          # Adicionar pacotes
           cat archiso/packages.x86_64 >> /tmp/profile/packages.x86_64
           sort -u /tmp/profile/packages.x86_64 -o /tmp/profile/packages.x86_64
           
           cp -r archiso/airootfs/* /tmp/profile/airootfs/
           
-          # Criar atalho na Área de Trabalho para o instalador gráfico (Calamares)
+          # Atalho Calamares
           mkdir -p /tmp/profile/airootfs/home/gamer/Desktop
-          cat << 'EOF' > /tmp/profile/airootfs/home/gamer/Desktop/install-masterfps.desktop
-          [Desktop Entry]
-          Name=Instalar MasterFPS
-          Exec=sudo calamares
-          Icon=system-software-installer
-          Terminal=false
-          Type=Application
-          Categories=System;
-          EOF
+          echo -e "[Desktop Entry]\nName=Instalar MasterFPS\nExec=sudo calamares\nIcon=system-software-installer\nTerminal=false\nType=Application\nCategories=System;" > /tmp/profile/airootfs/home/gamer/Desktop/install-masterfps.desktop
           chmod +x /tmp/profile/airootfs/home/gamer/Desktop/install-masterfps.desktop
           
           sed -i 's/iso_name="archlinux"/iso_name="MasterFPS"/' /tmp/profile/profiledef.sh
