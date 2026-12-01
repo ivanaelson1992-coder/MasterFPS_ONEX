@@ -1,17 +1,45 @@
 base
 linux-zen
 linux-zen-headers
+linux-firmware
+amd-ucode
+intel-ucode
 networkmanager
 git
 gamemode
+lib32-gamemode
 mangohud
+lib32-mangohud
 gamescope
 lutris
 steam
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+
+# --- SUPORTE A GPU AMD E INTEL (Nativo / Aberto) ---
 mesa
+lib32-mesa
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-intel
+lib32-vulkan-intel
+amdvlk
+lib32-amdvlk
 vulkan-icd-loader
-# CachyOS EAC
-cachyos-keyring
-cachyos-mirrorlist
-cachyos-settings
-linux-cachyos-eac
+lib32-vulkan-icd-loader
+xf86-video-amdgpu
+xf86-video-intel
+
+# --- SUPORTE A GPU NVIDIA (Nativo / Aberto e DKMS) ---
+nvidia
+nvidia-utils
+lib32-nvidia-utils
+nvidia-settings
+nvidia-open
+nvidia-dkms
+
+# --- INSTALADOR GRÁFICO ---
+calamares
