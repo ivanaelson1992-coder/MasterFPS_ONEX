@@ -23,9 +23,9 @@ jobs:
         run: |
           cp -r /usr/share/archiso/configs/releng /tmp/profile
           
-          # Configurar repo CachyOS ignorando assinaturas (SigLevel = Never)
-          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/\$repo/\$arch" >> /etc/pacman.conf
-          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/\$repo/\$arch" >> /tmp/profile/pacman.conf
+          # Configurar repo CachyOS com o URL correto (/repo/x86_64) e SigLevel = Never
+          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch" >> /etc/pacman.conf
+          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch" >> /tmp/profile/pacman.conf
           
           pacman -Sy --noconfirm
           
