@@ -19,31 +19,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Preparar Repositório Local EAC e Buildar ISO
+      - name: Preparar Perfil Releng e Buildar ISO
         run: |
           cp -r /usr/share/archiso/configs/releng /tmp/profile
           
-          # 1. Ativar repo CachyOS temporariamente no host para baixar os pacotes EAC
-          echo -e "\n[cachyos]\nSigLevel = Never\nServer = https://mirror.cachyos.org/repo/\$arch/" >> /etc/pacman.conf
-          pacman -Sy --noconfirm
-          
-          # 2. Criar repositório local e baixar pacotes EAC necessários
-          mkdir -p /tmp/local_repo
-          pacman -Sw --noconfirm --cachedir /tmp/local_repo linux-cachyos-eac cachyos-settings cachyos-keyring cachyos-mirrorlist || true
-          rm -f /tmp/local_repo/*.lock
-          repo-add /tmp/local_repo/local.db.tar.zst /tmp/local_repo/*.pkg.tar.zst || true
-          
-          # 3. Adicionar o repositório local no pacman.conf do profile da ISO
-          echo -e "\n[local]\nSigLevel = Never\nServer = file:///tmp/local_repo" >> /tmp/profile/pacman.conf
-          
           # Habilitar multilib
+          sed -i '/^#\[multilib\]/,+1 s/^#//' /etc/pacman.conf
           sed -i '/^#\[multilib\]/,+1 s/^#//' /tmp/profile/pacman.conf
           
-          # Instalar pacotes
+          pacman -Sy --noconfirm
+          
+          # Instalar pacotes da lista
           cat archiso/packages.x86_64 >> /tmp/profile/packages.x86_64
           sort -u /tmp/profile/packages.x86_64 -o /tmp/profile/packages.x86_64
           
           cp -r archiso/airootfs/* /tmp/profile/airootfs/
+          
+          # Criar atalho na Área de Trabalho para o instalador gráfico (Calamares)
+          mkdir -p /tmp/profile/airootfs/home/gamer/Desktop
+          cat << 'EOF' > /tmp/profile/airootfs/home/gamer/Desktop/install-masterfps.desktop
+          [Desktop Entry]
+          Name=Instalar MasterFPS
+          Exec=sudo calamares
+          Icon=system-software-installer
+          Terminal=false
+          Type=Application
+          Categories=System;
+          EOF
+          chmod +x /tmp/profile/airootfs/home/gamer/Desktop/install-masterfps.desktop
+          
           sed -i 's/iso_name="archlinux"/iso_name="MasterFPS"/' /tmp/profile/profiledef.sh
           
           mkdir -p /tmp/work out
